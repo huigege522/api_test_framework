@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/ai_test_framework/release_manifest.schema.json",
+  "title": "Release manifest",
+  "description": "测试维护的按需发布清单（YAML 对照此 Schema 校验）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["release"],
+  "properties": {
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "target_env"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "发布单唯一 ID，如 REL-2026-0427-001",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_env": {
+          "type": "string",
+          "description": "与框架 config 中环境 key 对应，如 staging / preprod / prod",
+          "minLength": 1
+        },
+        "scheduled_at": {
+          "type": "string",
+          "description": "计划发布时间，ISO 8601 建议",
+          "format": "date-time"
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "description": "需求追溯，驱动业务回归选包",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2"]
+          }
+        }
+      }
+    },
+    "apis": {
+      "type": "array",
+      "description": "接口范围，与 Apifox / OpenAPI 对齐",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operation_id"],
+            "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "method"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD",
+                  "OPTIONS"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "migrations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "迁移文件名、路径或工单引用"
+        },
+        "assert_tables": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "本版建议重点验表"
+        }
+      }
+    },
+    "strategy_override": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "smoke_only": {
+          "type": "boolean",
+          "description": "热修等场景仅跑冒烟"
+        },
+        "include_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exclude_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "must_pass_layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "阻断发布须通过的分层，如 smoke"
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "人工可读备注"
+    }
+  }
+}

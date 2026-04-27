@@ -1,0 +1,39 @@
+# 示例发布清单（可复制后去掉 .example 后缀，或按 REL-YYYY-MMDD-序号.yaml 命名）
+# 校验：check-jsonschema --schemafile ../../schema/release_manifest.schema.json 本文件
+
+release:
+  id: REL-2026-0427-001
+  title: 示例：订单状态与查询接口迭代
+  target_env: staging
+  scheduled_at: 2026-04-27T10:00:00+08:00
+
+requirements:
+  - id: REQ-1234
+    title: 订单列表支持按状态筛选
+    priority: P0
+  - id: REQ-1235
+    priority: P1
+
+apis:
+  - operation_id: listOrders
+  - path: /api/v1/orders/{id}
+    method: GET
+
+database:
+  migrations:
+    - "20260427_add_order_display_status.sql"
+  assert_tables:
+    - tb_order
+
+strategy_override:
+  smoke_only: false
+  include_tags:
+    - smoke
+    - regression
+  exclude_tags:
+    - flaky
+  must_pass_layers:
+    - smoke
+
+notes: |
+  依赖：第三方支付沙箱开启；Apifox 项目与 staging 基址一致后再跑契约类用例。
